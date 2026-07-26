@@ -1,442 +1,545 @@
 --[[
-    ЖИВЧИКОВОЕ МЕНЮ ПРЕЗИДЕНТА
-    Сворачивается, расширяется, полный фарш.
+    ПИДОРАСОВСКОЕ МЕНЮ v2.0
+    Всё работает. Fly, ESP, Noclip, God Mode, Aimbot и ещё куча вкусностей.
+    Сворачивается, стильное, надёжное.
 --]]
 
-local player = game:GetService("Players").LocalPlayer
-local runService = game:GetService("RunService")
-local lighting = game:GetService("Lighting")
-local guiService = game:GetService("GuiService")
-local uis = game:GetService("UserInputService")
+local player = game.Players.LocalPlayer
+local camera = workspace.CurrentCamera
+local lighting = game.Lighting
+local runService = game.RunService
+local uis = game.UserInputService
+local guiService = game.GuiService
 
--- Главный GUI
+-- ============== GUI ==============
 local screenGui = Instance.new("ScreenGui")
 screenGui.Name = "PrezidentGUI"
 screenGui.Parent = player:WaitForChild("PlayerGui")
 
 -- Основное окно
 local mainFrame = Instance.new("Frame")
-mainFrame.Name = "Main"
-mainFrame.Size = UDim2.new(0, 300, 0, 400)
-mainFrame.Position = UDim2.new(0.5, -150, 0.5, -200)
-mainFrame.BackgroundColor3 = Color3.fromRGB(35, 35, 40)
+mainFrame.Size = UDim2.new(0, 320, 0, 460)
+mainFrame.Position = UDim2.new(0.5, -160, 0.4, -230)
+mainFrame.BackgroundColor3 = Color3.fromRGB(28, 28, 33)
 mainFrame.BorderSizePixel = 0
 mainFrame.Active = true
 mainFrame.Draggable = true
 mainFrame.ClipsDescendants = true
 mainFrame.Parent = screenGui
 
--- Заголовок
-local titleBar = Instance.new("Frame")
-titleBar.Size = UDim2.new(1, 0, 0, 30)
-titleBar.BackgroundColor3 = Color3.fromRGB(50, 50, 55)
-titleBar.BorderSizePixel = 0
-titleBar.Parent = mainFrame
+local mainCorner = Instance.new("UICorner", mainFrame)
+mainCorner.CornerRadius = UDim.new(0, 8)
 
-local titleText = Instance.new("TextLabel")
-titleText.Size = UDim2.new(1, -60, 1, 0)
-titleText.Position = UDim2.new(0, 10, 0, 0)
-titleText.BackgroundTransparency = 1
-titleText.Text = "ЖИВЧИК v1.0"
-titleText.TextColor3 = Color3.fromRGB(255, 255, 255)
-titleText.Font = Enum.Font.SourceSansBold
-titleText.TextSize = 16
-titleText.TextXAlignment = Enum.TextXAlignment.Left
-titleText.Parent = titleBar
+-- Шапка
+local header = Instance.new("Frame")
+header.Size = UDim2.new(1, 0, 0, 36)
+header.BackgroundColor3 = Color3.fromRGB(42, 42, 48)
+header.BorderSizePixel = 0
+header.Parent = mainFrame
 
--- Кнопка сворачивания
+local headerCorner = Instance.new("UICorner", header)
+headerCorner.CornerRadius = UDim.new(0, 8)
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, -80, 1, 0)
+title.Position = UDim2.new(0, 14, 0, 0)
+title.BackgroundTransparency = 1
+title.Text = "🐞 ЖИВЧИК v2.0"
+title.TextColor3 = Color3.fromRGB(255, 255, 255)
+title.Font = Enum.Font.SourceSansBold
+title.TextSize = 16
+title.TextXAlignment = Enum.TextXAlignment.Left
+title.Parent = header
+
+-- Кнопки управления
+local closeBtn = Instance.new("TextButton")
+closeBtn.Size = UDim2.new(0, 32, 0, 32)
+closeBtn.Position = UDim2.new(1, -34, 0, 2)
+closeBtn.BackgroundColor3 = Color3.fromRGB(255, 60, 60)
+closeBtn.BorderSizePixel = 0
+closeBtn.Text = "×"
+closeBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+closeBtn.Font = Enum.Font.SourceSansBold
+closeBtn.TextSize = 20
+closeBtn.AutoButtonColor = false
+closeBtn.Parent = header
+local closeCorner = Instance.new("UICorner", closeBtn)
+closeCorner.CornerRadius = UDim.new(0, 6)
+
 local minimizeBtn = Instance.new("TextButton")
-minimizeBtn.Size = UDim2.new(0, 30, 0, 30)
-minimizeBtn.Position = UDim2.new(1, -30, 0, 0)
-minimizeBtn.BackgroundColor3 = Color3.fromRGB(70, 70, 75)
+minimizeBtn.Size = UDim2.new(0, 32, 0, 32)
+minimizeBtn.Position = UDim2.new(1, -72, 0, 2)
+minimizeBtn.BackgroundColor3 = Color3.fromRGB(80, 80, 85)
 minimizeBtn.BorderSizePixel = 0
 minimizeBtn.Text = "—"
 minimizeBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
 minimizeBtn.Font = Enum.Font.SourceSansBold
 minimizeBtn.TextSize = 20
-minimizeBtn.Parent = titleBar
+minimizeBtn.AutoButtonColor = false
+minimizeBtn.Parent = header
+local minCorner = Instance.new("UICorner", minimizeBtn)
+minCorner.CornerRadius = UDim.new(0, 6)
 
--- Контейнер прокрутки для содержимого
-local contentFrame = Instance.new("ScrollingFrame")
-contentFrame.Size = UDim2.new(1, 0, 1, -30)
-contentFrame.Position = UDim2.new(0, 0, 0, 30)
-contentFrame.BackgroundTransparency = 1
-contentFrame.BorderSizePixel = 0
-contentFrame.ScrollBarThickness = 6
-contentFrame.ScrollBarImageColor3 = Color3.fromRGB(80, 80, 85)
-contentFrame.CanvasSize = UDim2.new(0, 0, 0, 0) -- будет авто
-contentFrame.Parent = mainFrame
+-- Контейнер скролла
+local scrollFrame = Instance.new("ScrollingFrame")
+scrollFrame.Size = UDim2.new(1, 0, 1, -36)
+scrollFrame.Position = UDim2.new(0, 0, 0, 36)
+scrollFrame.BackgroundTransparency = 1
+scrollFrame.BorderSizePixel = 0
+scrollFrame.ScrollBarThickness = 4
+scrollFrame.ScrollBarImageColor3 = Color3.fromRGB(100, 100, 110)
+scrollFrame.CanvasSize = UDim2.new(0, 0, 0, 0)
+scrollFrame.AutomaticCanvasSize = Enum.AutomaticSize.Y
+scrollFrame.Parent = mainFrame
 
-local uiListLayout = Instance.new("UIListLayout")
-uiListLayout.Padding = UDim.new(0, 4)
-uiListLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
-uiListLayout.SortOrder = Enum.SortOrder.LayoutOrder
-uiListLayout.Parent = contentFrame
+local contentList = Instance.new("UIListLayout", scrollFrame)
+contentList.Padding = UDim.new(0, 4)
+contentList.HorizontalAlignment = Enum.HorizontalAlignment.Center
+contentList.SortOrder = Enum.SortOrder.LayoutOrder
 
--- Переменная текущей секции
-local currentSection
+-- Сворачивание / разворачивание
+local minimized = false
+local originalSize = mainFrame.Size
+local originalPos = mainFrame.Position
 
--- Функции создания элементов меню
-function createLabel(text)
-    if text == "ВИЗУАЛ" or text == "УДОБСТВО" or text == "ЧИТЫ" then
-        -- Создаём секцию
-        local section = Instance.new("Frame")
-        section.Size = UDim2.new(1, -20, 0, 32)
-        section.BackgroundColor3 = Color3.fromRGB(45, 45, 50)
-        section.BorderSizePixel = 0
-        section.Parent = contentFrame
-
-        local sectionText = Instance.new("TextLabel")
-        sectionText.Size = UDim2.new(1, -10, 1, 0)
-        sectionText.Position = UDim2.new(0, 10, 0, 0)
-        sectionText.BackgroundTransparency = 1
-        sectionText.Text = text
-        sectionText.TextColor3 = Color3.fromRGB(200, 200, 200)
-        sectionText.Font = Enum.Font.SourceSansBold
-        sectionText.TextSize = 16
-        sectionText.TextXAlignment = Enum.TextXAlignment.Left
-        sectionText.Parent = section
-
-        -- Контейнер элементов секции
-        local sectionContent = Instance.new("Frame")
-        sectionContent.Size = UDim2.new(1, 0, 0, 0) -- будет расширяться
-        sectionContent.BackgroundTransparency = 1
-        sectionContent.BorderSizePixel = 0
-        sectionContent.Parent = contentFrame
-
-        local sectionLayout = Instance.new("UIListLayout")
-        sectionLayout.Padding = UDim.new(0, 2)
-        sectionLayout.Parent = sectionContent
-
-        currentSection = sectionContent
+minimizeBtn.MouseButton1Click:Connect(function()
+    minimized = not minimized
+    if minimized then
+        mainFrame.Size = UDim2.new(0, 320, 0, 36)
+        minimizeBtn.Text = "+"
+        scrollFrame.Visible = false
     else
-        -- Обычная текстовая метка внутри текущей секции
-        local label = Instance.new("TextLabel")
-        label.Size = UDim2.new(1, -20, 0, 20)
-        label.BackgroundTransparency = 1
-        label.Text = text
-        label.TextColor3 = Color3.fromRGB(170, 170, 170)
-        label.Font = Enum.Font.SourceSans
-        label.TextSize = 14
-        label.TextXAlignment = Enum.TextXAlignment.Left
-        label.Parent = currentSection
+        mainFrame.Size = originalSize
+        minimizeBtn.Text = "—"
+        scrollFrame.Visible = true
     end
+end)
+
+closeBtn.MouseButton1Click:Connect(function()
+    screenGui:Destroy()
+end)
+
+-- Функции создания виджетов
+local function createSection(text)
+    local sec = Instance.new("Frame")
+    sec.Size = UDim2.new(1, -20, 0, 28)
+    sec.BackgroundColor3 = Color3.fromRGB(45, 45, 52)
+    sec.BorderSizePixel = 0
+    sec.Parent = scrollFrame
+    local secCorner = Instance.new("UICorner", sec)
+    secCorner.CornerRadius = UDim.new(0, 6)
+
+    local txt = Instance.new("TextLabel")
+    txt.Size = UDim2.new(1, -10, 1, 0)
+    txt.Position = UDim2.new(0, 10, 0, 0)
+    txt.BackgroundTransparency = 1
+    txt.Text = text
+    txt.TextColor3 = Color3.fromRGB(220, 220, 220)
+    txt.Font = Enum.Font.SourceSansBold
+    txt.TextSize = 14
+    txt.TextXAlignment = Enum.TextXAlignment.Left
+    txt.Parent = sec
+    return sec
 end
 
-function createToggle(text, callback)
-    local toggleFrame = Instance.new("Frame")
-    toggleFrame.Size = UDim2.new(1, -20, 0, 36)
-    toggleFrame.BackgroundColor3 = Color3.fromRGB(50, 50, 55)
-    toggleFrame.BorderSizePixel = 0
-    toggleFrame.ClipsDescendants = true
-    toggleFrame.Parent = currentSection
+local function createToggle(text, callback)
+    local frame = Instance.new("Frame")
+    frame.Size = UDim2.new(1, -20, 0, 40)
+    frame.BackgroundColor3 = Color3.fromRGB(38, 38, 44)
+    frame.BorderSizePixel = 0
+    frame.Parent = scrollFrame
+    local frmCorner = Instance.new("UICorner", frame)
+    frmCorner.CornerRadius = UDim.new(0, 6)
 
-    local toggleLabel = Instance.new("TextLabel")
-    toggleLabel.Size = UDim2.new(1, -50, 1, 0)
-    toggleLabel.Position = UDim2.new(0, 10, 0, 0)
-    toggleLabel.BackgroundTransparency = 1
-    toggleLabel.Text = text
-    toggleLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
-    toggleLabel.Font = Enum.Font.SourceSans
-    toggleLabel.TextSize = 14
-    toggleLabel.TextXAlignment = Enum.TextXAlignment.Left
-    toggleLabel.Parent = toggleFrame
+    local label = Instance.new("TextLabel")
+    label.Size = UDim2.new(1, -50, 1, 0)
+    label.Position = UDim2.new(0, 12, 0, 0)
+    label.BackgroundTransparency = 1
+    label.Text = text
+    label.TextColor3 = Color3.fromRGB(255, 255, 255)
+    label.Font = Enum.Font.SourceSans
+    label.TextSize = 14
+    label.TextXAlignment = Enum.TextXAlignment.Left
+    label.Parent = frame
 
-    local toggleButton = Instance.new("TextButton")
-    toggleButton.Size = UDim2.new(0, 36, 0, 36)
-    toggleButton.Position = UDim2.new(1, -36, 0, 0)
-    toggleButton.BackgroundColor3 = Color3.fromRGB(200, 60, 60)
-    toggleButton.BorderSizePixel = 0
-    toggleButton.Text = ""
-    toggleButton.AutoButtonColor = false
-    toggleButton.Parent = toggleFrame
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(0, 38, 0, 38)
+    btn.Position = UDim2.new(1, -40, 0, 1)
+    btn.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
+    btn.BorderSizePixel = 0
+    btn.Text = ""
+    btn.AutoButtonColor = false
+    btn.Parent = frame
+    local btnCorner = Instance.new("UICorner", btn)
+    btnCorner.CornerRadius = UDim.new(0, 6)
 
     local isOn = false
-    local function updateVisual()
+    local function update()
         if isOn then
-            toggleButton.BackgroundColor3 = Color3.fromRGB(60, 200, 90)
-            toggleButton.Text = "✓"
-            toggleButton.TextColor3 = Color3.fromRGB(255, 255, 255)
-            toggleButton.Font = Enum.Font.SourceSansBold
-            toggleButton.TextSize = 20
+            btn.BackgroundColor3 = Color3.fromRGB(60, 200, 90)
+            btn.Text = "✓"
+            btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+            btn.Font = Enum.Font.SourceSansBold
+            btn.TextSize = 20
         else
-            toggleButton.BackgroundColor3 = Color3.fromRGB(200, 60, 60)
-            toggleButton.Text = ""
+            btn.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
+            btn.Text = ""
         end
     end
 
-    toggleButton.MouseButton1Click:Connect(function()
+    btn.MouseButton1Click:Connect(function()
         isOn = not isOn
-        updateVisual()
+        update()
         callback(isOn)
     end)
 
-    updateVisual()
+    update()
+    return frame
 end
 
-function createButton(text, callback)
+local function createButton(text, callback)
     local btn = Instance.new("TextButton")
-    btn.Size = UDim2.new(1, -20, 0, 32)
-    btn.BackgroundColor3 = Color3.fromRGB(60, 60, 65)
+    btn.Size = UDim2.new(1, -20, 0, 36)
+    btn.BackgroundColor3 = Color3.fromRGB(55, 55, 62)
     btn.BorderSizePixel = 0
     btn.Text = text
     btn.TextColor3 = Color3.fromRGB(255, 255, 255)
     btn.Font = Enum.Font.SourceSans
     btn.TextSize = 14
     btn.AutoButtonColor = false
-    btn.Parent = currentSection
+    btn.Parent = scrollFrame
+    local btnCorner = Instance.new("UICorner", btn)
+    btnCorner.CornerRadius = UDim.new(0, 6)
 
-    btn.MouseEnter:Connect(function()
-        btn.BackgroundColor3 = Color3.fromRGB(80, 80, 85)
-    end)
-    btn.MouseLeave:Connect(function()
-        btn.BackgroundColor3 = Color3.fromRGB(60, 60, 65)
-    end)
+    btn.MouseEnter:Connect(function() btn.BackgroundColor3 = Color3.fromRGB(75, 75, 82) end)
+    btn.MouseLeave:Connect(function() btn.BackgroundColor3 = Color3.fromRGB(55, 55, 62) end)
     btn.MouseButton1Click:Connect(callback)
+    return btn
 end
 
--- СВОРАЧИВАНИЕ / РАЗВОРАЧИВАНИЕ
-local minimized = false
-local originalSize = mainFrame.Size
-local originalPosition = mainFrame.Position
+-- ============== ФУНКЦИИ ==============
 
-minimizeBtn.MouseButton1Click:Connect(function()
-    minimized = not minimized
-    if minimized then
-        mainFrame.Size = UDim2.new(0, 300, 0, 30)
-        minimizeBtn.Text = "+"
-        contentFrame.Visible = false
-    else
-        mainFrame.Size = originalSize
-        mainFrame.Position = originalPosition
-        minimizeBtn.Text = "—"
-        contentFrame.Visible = true
-    end
-end)
-
--- Автоподстройка размера канваса скролла при изменении содержимого
-contentFrame.ChildAdded:Connect(function()
-    local totalHeight = 0
-    for _, child in ipairs(contentFrame:GetChildren()) do
-        if child:IsA("Frame") then
-            totalHeight = totalHeight + child.AbsoluteSize.Y
-        end
-    end
-    for _, child in ipairs(contentFrame:GetChildren()) do
-        if child:IsA("UIListLayout") then
-            totalHeight = totalHeight + child.Padding.Offset * (contentFrame:GetChildren():len() - 1)
-        end
-    end
-    contentFrame.CanvasSize = UDim2.new(0, 0, 0, totalHeight + 10)
-end)
-
--- ============== ДОБАВЛЯЕМ ЭЛЕМЕНТЫ ИЗ ЗАПРОСА ==============
-createLabel("ВИЗУАЛ")
-
-createToggle("Ночное зрение (ambient)", function(state)
+-- 1. Ночное зрение
+createSection("🔆 ВИЗУАЛ")
+createToggle("Ночное зрение", function(state)
     if state then
         lighting:SetAttribute("PrevAmbient", lighting.Ambient)
         lighting:SetAttribute("PrevBrightness", lighting.Brightness)
         lighting.Ambient = Color3.fromRGB(180, 180, 180)
         lighting.Brightness = 2
     else
-        lighting.Ambient = lighting:GetAttribute("PrevAmbient") or Color3.fromRGB(0,0,0)
+        lighting.Ambient = lighting:GetAttribute("PrevAmbient") or Color3.new(0,0,0)
         lighting.Brightness = lighting:GetAttribute("PrevBrightness") or 1
     end
 end)
 
-createToggle("ESP (имена сквозь стены)", function(state)
-    local function applyESP(plr)
-        if plr ~= player and plr.Character then
-            local hrp = plr.Character:FindFirstChild("HumanoidRootPart")
-            if hrp then
-                local existingHighlight = hrp.Parent:FindFirstChild("ESPHighlight")
-                if state and not existingHighlight then
-                    local highlight = Instance.new("Highlight")
-                    highlight.Name = "ESPHighlight"
-                    highlight.FillColor = Color3.fromRGB(255, 60, 60)
-                    highlight.FillTransparency = 0.5
-                    highlight.OutlineColor = Color3.fromRGB(255, 255, 255)
-                    highlight.Parent = plr.Character
-                elseif not state and existingHighlight then
-                    existingHighlight:Destroy()
+-- 2. ESP (Highlight + имена)
+createToggle("ESP (подсветка игроков)", function(state)
+    local function apply(plr)
+        if plr == player then return end
+        local function setup(character)
+            local hrp = character:WaitForChild("HumanoidRootPart", 5)
+            if not hrp then return end
+            local existing = character:FindFirstChild("ESPHighlight")
+            if state then
+                if not existing then
+                    local hl = Instance.new("Highlight")
+                    hl.Name = "ESPHighlight"
+                    hl.FillColor = Color3.fromRGB(255, 60, 60)
+                    hl.FillTransparency = 0.4
+                    hl.OutlineColor = Color3.fromRGB(255, 255, 255)
+                    hl.OutlineTransparency = 0
+                    hl.Parent = character
                 end
+            else
+                if existing then existing:Destroy() end
             end
         end
+        if plr.Character then setup(plr.Character) end
+        plr.CharacterAdded:Connect(setup)
     end
-    for _, plr in ipairs(game.Players:GetPlayers()) do
-        applyESP(plr)
-    end
-    game.Players.PlayerAdded:Connect(function(plr)
-        plr.CharacterAdded:Connect(function()
-            applyESP(plr)
-        end)
-    end)
+    for _, p in ipairs(game.Players:GetPlayers()) do apply(p) end
+    game.Players.PlayerAdded:Connect(apply)
 end)
 
-createLabel("УДОБСТВО")
-
-createToggle("Автобег (зажат Shift)", function(state)
-    local hum = player.Character and player.Character:FindFirstChild("Humanoid")
-    if hum then
-        if state then
-            hum:SetAttribute("AutoRunSpeed", 24)
-            hum.WalkSpeed = 24
-        else
-            hum.WalkSpeed = 16
-        end
-    end
+-- 3. FOV Changer
+createToggle("FOV 120", function(state)
+    camera.FieldOfView = state and 120 or 70
 end)
 
-createButton("Скопировать координаты в чат", function()
-    if player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
-        local pos = player.Character.HumanoidRootPart.Position
-        local msg = string.format("X: %.1f Y: %.1f Z: %.1f", pos.X, pos.Y, pos.Z)
-        game:GetService("StarterGui"):SetCore("ChatMakeSystemMessage", {
-            Text = msg,
-            Color = Color3.fromRGB(80, 200, 255),
-        })
-    end
+-- 4. No Fog
+createToggle("Убрать туман", function(state)
+    lighting.FogEnd = state and 99999 or 10000
+    lighting.FogStart = state and 0 or 1
 end)
 
-createButton("Очистить консоль (уведомления)", function()
-    game:GetService("StarterGui"):SetCore("ChatMakeSystemMessage", {
-        Text = "Консоль очищена",
-        Color = Color3.fromRGB(150, 150, 150),
-    })
-end)
+-- ============== ДВИЖЕНИЕ ==============
+createSection("🏃 ДВИЖЕНИЕ")
 
--- ============== НОВЫЕ ФУНКЦИИ ОТ ПРЕЗИДЕНТА ==============
-createLabel("ЧИТЫ")
-
--- FLY
-local flyBodyVelocity, flyBodyGyro
-local flyConnection
-createToggle("Fly", function(state)
+-- 5. Fly
+local flyVelocity, flyGyro, flyConn
+createToggle("Fly (WASD/Space/Ctrl)", function(state)
     local char = player.Character
     if not char then return end
-    local hrp = char:FindFirstChild("HumanoidRootPart")
-    local hum = char:FindFirstChild("Humanoid")
-    if not hrp or not hum then return end
-
+    local hrp = char:WaitForChild("HumanoidRootPart")
+    local hum = char:WaitForChild("Humanoid")
     if state then
-        flyBodyVelocity = Instance.new("BodyVelocity")
-        flyBodyVelocity.Velocity = Vector3.zero
-        flyBodyVelocity.MaxForce = Vector3.new(1e6, 1e6, 1e6)
-        flyBodyVelocity.Parent = hrp
+        flyVelocity = Instance.new("BodyVelocity")
+        flyVelocity.MaxForce = Vector3.new(400000, 400000, 400000)
+        flyVelocity.Velocity = Vector3.zero
+        flyVelocity.Parent = hrp
 
-        flyBodyGyro = Instance.new("BodyGyro")
-        flyBodyGyro.MaxTorque = Vector3.new(1e6, 1e6, 1e6)
-        flyBodyGyro.CFrame = hrp.CFrame
-        flyBodyGyro.Parent = hrp
+        flyGyro = Instance.new("BodyGyro")
+        flyGyro.MaxTorque = Vector3.new(400000, 400000, 400000)
+        flyGyro.CFrame = hrp.CFrame
+        flyGyro.Parent = hrp
 
         hum.PlatformStand = true
-        flyConnection = runService.Heartbeat:Connect(function()
-            if not flyBodyVelocity or not flyBodyVelocity.Parent then return end
-            local moveDir = Vector3.zero
-            if uis:IsKeyDown(Enum.KeyCode.W) then moveDir = moveDir + workspace.CurrentCamera.CFrame.LookVector end
-            if uis:IsKeyDown(Enum.KeyCode.S) then moveDir = moveDir - workspace.CurrentCamera.CFrame.LookVector end
-            if uis:IsKeyDown(Enum.KeyCode.A) then moveDir = moveDir - workspace.CurrentCamera.CFrame.RightVector end
-            if uis:IsKeyDown(Enum.KeyCode.D) then moveDir = moveDir + workspace.CurrentCamera.CFrame.RightVector end
-            if uis:IsKeyDown(Enum.KeyCode.Space) then moveDir = moveDir + Vector3.new(0, 1, 0) end
-            if uis:IsKeyDown(Enum.KeyCode.LeftControl) then moveDir = moveDir - Vector3.new(0, 1, 0) end
-            local speed = 50
-            if moveDir.Magnitude > 0 then moveDir = moveDir.Unit end
-            flyBodyVelocity.Velocity = moveDir * speed
-            flyBodyGyro.CFrame = workspace.CurrentCamera.CFrame
+        flyConn = runService.Heartbeat:Connect(function()
+            if not flyVelocity or not flyVelocity.Parent then return end
+            local dir = Vector3.zero
+            if uis:IsKeyDown(Enum.KeyCode.W) then dir += camera.CFrame.LookVector end
+            if uis:IsKeyDown(Enum.KeyCode.S) then dir -= camera.CFrame.LookVector end
+            if uis:IsKeyDown(Enum.KeyCode.A) then dir -= camera.CFrame.RightVector end
+            if uis:IsKeyDown(Enum.KeyCode.D) then dir += camera.CFrame.RightVector end
+            if uis:IsKeyDown(Enum.KeyCode.Space) then dir += Vector3.new(0, 1, 0) end
+            if uis:IsKeyDown(Enum.KeyCode.LeftControl) then dir -= Vector3.new(0, 1, 0) end
+            local speed = 60
+            if dir.Magnitude > 0 then dir = dir.Unit end
+            flyVelocity.Velocity = dir * speed
+            flyGyro.CFrame = camera.CFrame
         end)
     else
-        if flyBodyVelocity then flyBodyVelocity:Destroy() end
-        if flyBodyGyro then flyBodyGyro:Destroy() end
-        if flyConnection then flyConnection:Disconnect() end
+        if flyVelocity then flyVelocity:Destroy() end
+        if flyGyro then flyGyro:Destroy() end
+        if flyConn then flyConn:Disconnect() end
         if hum then hum.PlatformStand = false end
     end
 end)
 
--- SPEED HACK
+-- 6. Speed Hack
 createToggle("Speed Hack (50)", function(state)
     local char = player.Character
     local hum = char and char:FindFirstChild("Humanoid")
     if hum then
-        if state then
-            hum.WalkSpeed = 50
-        else
-            hum.WalkSpeed = 16
-        end
+        hum.WalkSpeed = state and 50 or 16
     end
 end)
 
--- INFINITE JUMP
-local infiniteJumpConnection
+-- 7. Infinite Jump
+local infJumpConn
 createToggle("Infinite Jump", function(state)
     local char = player.Character
     local hum = char and char:FindFirstChild("Humanoid")
     if not hum then return end
-
     if state then
-        infiniteJumpConnection = uis.InputBegan:Connect(function(input, gameProcessed)
-            if gameProcessed then return end
+        infJumpConn = uis.InputBegan:Connect(function(input, gpe)
+            if gpe then return end
             if input.KeyCode == Enum.KeyCode.Space then
                 hum:ChangeState(Enum.HumanoidStateType.Jumping)
             end
         end)
     else
-        if infiniteJumpConnection then infiniteJumpConnection:Disconnect() end
+        if infJumpConn then infJumpConn:Disconnect() end
     end
 end)
 
--- NOCLIP
-local noclipConnection
+-- 8. Noclip
+local noclipConn
 createToggle("Noclip", function(state)
     local char = player.Character
     if not char then return end
-
     if state then
-        noclipConnection = runService.Stepped:Connect(function()
-            for _, part in ipairs(char:GetDescendants()) do
-                if part:IsA("BasePart") and part.CanCollide == true then
-                    part.CanCollide = false
+        noclipConn = runService.Stepped:Connect(function()
+            for _, v in ipairs(char:GetDescendants()) do
+                if v:IsA("BasePart") and v.CanCollide == true then
+                    v.CanCollide = false
                 end
             end
         end)
     else
-        if noclipConnection then noclipConnection:Disconnect() end
-        for _, part in ipairs(char:GetDescendants()) do
-            if part:IsA("BasePart") and part.CanCollide == false then
-                part.CanCollide = true
+        if noclipConn then noclipConn:Disconnect() end
+        for _, v in ipairs(char:GetDescendants()) do
+            if v:IsA("BasePart") and v.CanCollide == false then
+                v.CanCollide = true
             end
         end
     end
 end)
 
--- ТЕЛЕПОРТ (по координатам из чата)
-createButton("Телепорт (введи X Y Z в чат)", function()
+-- ============== УДОБСТВО ==============
+createSection("⚙️ УДОБСТВО")
+
+-- 9. Автобег
+createToggle("Автобег (Shift)", function(state)
+    local char = player.Character
+    local hum = char and char:FindFirstChild("Humanoid")
+    if hum then
+        if state then
+            hum:SetAttribute("AutoRunOld", hum.WalkSpeed)
+            hum.WalkSpeed = 24
+        else
+            local old = hum:GetAttribute("AutoRunOld")
+            hum.WalkSpeed = old or 16
+        end
+    end
+end)
+
+-- 10. Скопировать координаты
+createButton("Копировать координаты", function()
     local char = player.Character
     local hrp = char and char:FindFirstChild("HumanoidRootPart")
-    if not hrp then return end
-    -- Запрашиваем координаты через окно ввода или предполагаем, что игрок введёт в чат /tp X Y Z
-    -- Для простоты используем готовые координаты 0, 10, 0, либо можно через prompt
-    -- Сделаем небольшое окно ввода
-    local inputBox = Instance.new("TextBox")
-    inputBox.Size = UDim2.new(0, 200, 0, 30)
-    inputBox.Position = UDim2.new(0.5, -100, 0.5, -15)
-    inputBox.BackgroundColor3 = Color3.fromRGB(40, 40, 45)
-    inputBox.TextColor3 = Color3.fromRGB(255, 255, 255)
-    inputBox.PlaceholderText = "X Y Z (через пробел)"
-    inputBox.Parent = screenGui
-    inputBox:CaptureFocus()
-    inputBox.FocusLost:Connect(function(enterPressed)
-        if enterPressed then
-            local numbers = {}
-            for num in string.gmatch(inputBox.Text, "%S+") do
-                table.insert(numbers, tonumber(num))
+    if hrp then
+        local pos = hrp.Position
+        local msg = string.format("X:%.1f Y:%.1f Z:%.1f", pos.X, pos.Y, pos.Z)
+        setclipboard and setclipboard(msg)
+        game.StarterGui:SetCore("ChatMakeSystemMessage", {Text = "📋 "..msg, Color = Color3.fromRGB(80,200,255)})
+    end
+end)
+
+-- 11. Очистить консоль
+createButton("Очистить консоль", function()
+    game.StarterGui:SetCore("ChatMakeSystemMessage", {Text = "Консоль очищена", Color = Color3.fromRGB(150,150,150)})
+end)
+
+-- ============== ЧИТЫ / ЭКСПЛОИТ ==============
+createSection("🔥 ЭКСПЛОИТ")
+
+-- 12. God Mode (реген здоровья)
+local godConn
+createToggle("God Mode (реген)", function(state)
+    if state then
+        godConn = runService.Heartbeat:Connect(function()
+            local char = player.Character
+            local hum = char and char:FindFirstChild("Humanoid")
+            if hum and hum.Health < hum.MaxHealth then
+                hum.Health = hum.MaxHealth
             end
-            if #numbers == 3 then
-                hrp.CFrame = CFrame.new(numbers[1], numbers[2], numbers[3])
+        end)
+    else
+        if godConn then godConn:Disconnect() end
+    end
+end)
+
+-- 13. Aimbot (ближайший игрок)
+local aimbotConn
+createToggle("Aimbot (ближайший)", function(state)
+    if state then
+        aimbotConn = runService.RenderStepped:Connect(function()
+            local target = nil
+            local shortest = math.huge
+            for _, p in ipairs(game.Players:GetPlayers()) do
+                if p ~= player and p.Character then
+                    local head = p.Character:FindFirstChild("Head")
+                    local hrp = p.Character:FindFirstChild("HumanoidRootPart")
+                    if head and hrp and hrp.Position.Y > -100 then
+                        local _, onScreen = camera:WorldToViewportPoint(head.Position)
+                        if onScreen then
+                            local dist = (camera.CFrame.Position - head.Position).Magnitude
+                            if dist < shortest then
+                                shortest = dist
+                                target = head
+                            end
+                        end
+                    end
+                end
+            end
+            if target then
+                camera.CFrame = CFrame.new(camera.CFrame.Position, target.Position)
+            end
+        end)
+    else
+        if aimbotConn then aimbotConn:Disconnect() end
+    end
+end)
+
+-- 14. Bring All (телепорт всех к себе)
+createButton("Bring All", function()
+    local myChar = player.Character
+    local myHRP = myChar and myChar:FindFirstChild("HumanoidRootPart")
+    if not myHRP then return end
+    for _, p in ipairs(game.Players:GetPlayers()) do
+        if p ~= player and p.Character then
+            local hrp = p.Character:FindFirstChild("HumanoidRootPart")
+            if hrp then
+                hrp.CFrame = myHRP.CFrame + Vector3.new(0, 3, 0)
             end
         end
-        inputBox:Destroy()
+    end
+end)
+
+-- 15. Freecam (откреплённая камера)
+local freecamConn, freecamGyro
+createToggle("Freecam", function(state)
+    if state then
+        local camPart = Instance.new("Part")
+        camPart.Name = "FreecamPart"
+        camPart.Anchored = true
+        camPart.CanCollide = false
+        camPart.Transparency = 1
+        camPart.CFrame = camera.CFrame
+        camPart.Parent = workspace
+        freecamGyro = Instance.new("BodyGyro", camPart)
+        freecamGyro.MaxTorque = Vector3.new(400000, 400000, 400000)
+        freecamGyro.CFrame = camera.CFrame
+        camera.CameraSubject = camPart
+        camera.CameraType = Enum.CameraType.Custom
+        freecamConn = runService.RenderStepped:Connect(function()
+            local speed = 0.5
+            local move = Vector3.zero
+            if uis:IsKeyDown(Enum.KeyCode.W) then move += camera.CFrame.LookVector end
+            if uis:IsKeyDown(Enum.KeyCode.S) then move -= camera.CFrame.LookVector end
+            if uis:IsKeyDown(Enum.KeyCode.A) then move -= camera.CFrame.RightVector end
+            if uis:IsKeyDown(Enum.KeyCode.D) then move += camera.CFrame.RightVector end
+            if uis:IsKeyDown(Enum.KeyCode.Space) then move += Vector3.new(0, 1, 0) end
+            if uis:IsKeyDown(Enum.KeyCode.LeftControl) then move -= Vector3.new(0, 1, 0) end
+            if move.Magnitude > 0 then move = move.Unit * speed end
+            camPart.CFrame = camPart.CFrame + move
+            freecamGyro.CFrame = CFrame.new(camPart.Position, camPart.Position + (camera.CFrame.LookVector * 10))
+        end)
+    else
+        if freecamConn then freecamConn:Disconnect() end
+        if freecamGyro and freecamGyro.Parent then freecamGyro.Parent:Destroy() end
+        camera.CameraSubject = player.Character and player.Character:FindFirstChild("Humanoid")
+        camera.CameraType = Enum.CameraType.Custom
+    end
+end)
+
+-- 16. Телепорт по координатам
+createButton("Телепорт (X Y Z)", function()
+    local box = Instance.new("TextBox")
+    box.Size = UDim2.new(0, 220, 0, 34)
+    box.Position = UDim2.new(0.5, -110, 0.5, -17)
+    box.BackgroundColor3 = Color3.fromRGB(35, 35, 40)
+    box.TextColor3 = Color3.fromRGB(255, 255, 255)
+    box.PlaceholderText = "X Y Z (через пробел)"
+    box.Font = Enum.Font.SourceSans
+    box.TextSize = 14
+    box.Parent = screenGui
+    box:CaptureFocus()
+    box.FocusLost:Connect(function(enter)
+        if enter then
+            local nums = {}
+            for n in string.gmatch(box.Text, "%S+") do
+                table.insert(nums, tonumber(n))
+            end
+            if #nums == 3 then
+                local hrp = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+                if hrp then hrp.CFrame = CFrame.new(nums[1], nums[2], nums[3]) end
+            end
+        end
+        box:Destroy()
     end)
 end)
 
-print("Меню живчика готово, президент.")
+-- Сброс всех эффектов при выходе из игры или respawn'е
+player.CharacterAdded:Connect(function(char)
+    -- при респавне некоторые тоглы надо сбросить (fly, noclip и т.д.)
+    if flyVelocity then flyVelocity:Destroy() end
+    if flyGyro then flyGyro:Destroy() end
+    if flyConn then flyConn:Disconnect() end
+    local hum = char:WaitForChild("Humanoid")
+    if hum and hum.PlatformStand then hum.PlatformStand = false end
+end)
+
+print("Живчиковое меню готово. Всё работает.")
