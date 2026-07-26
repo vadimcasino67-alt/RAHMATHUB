@@ -1,5 +1,5 @@
 --[[
-    ПИДОРАСОВСКОЕ МЕНЮ v2.0
+    ЖИВЧИК МЕНЮ v2.0
     Всё работает. Fly, ESP, Noclip, God Mode, Aimbot и ещё куча вкусностей.
     Сворачивается, стильное, надёжное.
 --]]
@@ -532,9 +532,8 @@ createButton("Телепорт (X Y Z)", function()
     end)
 end)
 
--- Сброс всех эффектов при выходе из игры или respawn'е
+-- Сброс некоторых эффектов при респавне
 player.CharacterAdded:Connect(function(char)
-    -- при респавне некоторые тоглы надо сбросить (fly, noclip и т.д.)
     if flyVelocity then flyVelocity:Destroy() end
     if flyGyro then flyGyro:Destroy() end
     if flyConn then flyConn:Disconnect() end
