@@ -1,254 +1,356 @@
--- MM2 Mode Script: Menu + ESP + Aim Highlight
--- LocalScript в StarterGui -> MM2Gui
- 
-local Players = game:GetService("Players")
-local RunService = game:GetService("RunService")
-local UserInputService = game:GetService("UserInputService")
- 
-local LocalPlayer = Players.LocalPlayer
-local Camera = workspace.CurrentCamera
- 
--- ============ НАСТРОЙКИ ============
-local SETTINGS = {
-	ESP_MURDERER = true,      -- ESP на убийцу
-	ESP_SHERIFF = true,       -- ESP на шерифа
-	ESP_COLOR_MURDERER = Color3.fromRGB(255, 40, 40),
-	ESP_COLOR_SHERIFF = Color3.fromRGB(40, 120, 255),
-	ESP_COLOR_INNOCENT = Color3.fromRGB(255, 255, 255),
-	AIM_ON_SHOOT = true,      -- подсветка/аим при выстреле
-	AIM_FOV = 200,            -- радиус поиска цели (пиксели)
-	TOGGLE_KEY = Enum.KeyCode.M, -- клавиша открытия/закрытия меню
+local COLORS = {
+	Background = Color3.fromRGB(15, 15, 15),
+	Card = Color3.fromRGB(25, 25, 25),
+	Shape = Color3.fromRGB(200, 200, 200),
+	TextDefault = Color3.fromRGB(240, 240, 240),
 }
  
--- ============ СОСТОЯНИЕ ============
-local espEnabled = true
-local aimEnabled = true
-local menuVisible = true
-local highlights = {}
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local RunService = game:GetService("RunService")
  
--- ============ УТИЛИТЫ ============
-local function getRole(player)
-	-- Роль задаётся атрибутом Role: "Murderer" / "Sheriff" / "Innocent"
-	return player:GetAttribute("Role") or "Innocent"
-end
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
  
-local function getCharacterParts(player)
-	local char = player.Character
-	if not char then return nil end
-	local root = char:FindFirstChild("HumanoidRootPart")
-	local head = char:FindFirstChild("Head")
-	if not root or not head then return nil end
-	return char, root, head
-end
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "RahmatHubLoader"
+screenGui.Parent = playerGui
+screenGui.IgnoreGuiInset = true
+screenGui.ResetOnSpawn = false
  
-local function removeHighlight(player)
-	if highlights[player] then
-		highlights[player]:Destroy()
-		highlights[player] = nil
-	end
-end
+local mainFrame = Instance.new("Frame")
+mainFrame.Size = UDim2.new(1, 0, 1, 0)
+mainFrame.BackgroundColor3 = COLORS.Background
+mainFrame.BackgroundTransparency = 1
+mainFrame.BorderSizePixel = 0
+mainFrame.ClipsDescendants = true
+mainFrame.Visible = true
+mainFrame.Parent = screenGui
  
-local function applyHighlight(player)
-	removeHighlight(player)
-	if not espEnabled then return end
-	if player == LocalPlayer then return end
+local backgroundAnimFrame = Instance.new("Frame")
+backgroundAnimFrame.Size = UDim2.new(1, 0, 1, 0)
+backgroundAnimFrame.BackgroundTransparency = 1
+backgroundAnimFrame.ZIndex = 1
+backgroundAnimFrame.Parent = mainFrame
  
-	local char = getCharacterParts(player)
-	if not char then return end
+local function createShape()
+	local shape = Instance.new("Frame")
+	local size = math.random(50, 150)
+	shape.Size = UDim2.new(0, size, 0, size)
  
-	local role = getRole(player)
-	local color
-	if role == "Murderer" and SETTINGS.ESP_MURDERER then
-		color = SETTINGS.ESP_COLOR_MURDERER
-	elseif role == "Sheriff" and SETTINGS.ESP_SHERIFF then
-		color = SETTINGS.ESP_COLOR_SHERIFF
+	local side = math.random(1, 4)
+	if side == 1 then
+		shape.Position = UDim2.new(-0.2, 0, math.random(), 0)
+	elseif side == 2 then
+		shape.Position = UDim2.new(1.2, 0, math.random(), 0)
+	elseif side == 3 then
+		shape.Position = UDim2.new(math.random(), 0, -0.2, 0)
 	else
-		color = SETTINGS.ESP_COLOR_INNOCENT
+		shape.Position = UDim2.new(math.random(), 0, 1.2, 0)
 	end
  
-	local h = Instance.new("Highlight")
-	h.Name = "MM2_ESP"
-	h.FillColor = color
-	h.OutlineColor = color
-	h.FillTransparency = 0.6
-	h.OutlineTransparency = 0
-	h.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
-	h.Parent = char
-	highlights[player] = h
+	shape.BackgroundColor3 = COLORS.Shape
+	shape.BackgroundTransparency = 0.9
+	shape.BorderSizePixel = 0
+	shape.Rotation = math.random(0, 360)
+ 
+	local uiCorner = Instance.new("UICorner")
+	uiCorner.CornerRadius = UDim.new(0, math.random(5, 30))
+	uiCorner.Parent = shape
+ 
+	shape.Parent = backgroundAnimFrame
+ 
+	local randomTargetX = math.random(20, 80) / 100
+	local randomTargetY = math.random(20, 80) / 100
+	local tweenInfo = TweenInfo.new(math.random(10, 20), Enum.EasingStyle.Linear, Enum.EasingDirection.InOut, -1, true)
+	TweenService:Create(shape, tweenInfo, {
+		Position = UDim2.new(randomTargetX, 0, randomTargetY, 0),
+		Rotation = shape.Rotation + math.random(90, 360),
+		BackgroundTransparency = 0.85,
+	}):Play()
 end
  
-local function refreshAll()
-	for _, p in ipairs(Players:GetPlayers()) do
-		applyHighlight(p)
+for _ = 1, 6 do
+	createShape()
+end
+ 
+-- 中央卡片
+local card = Instance.new("Frame")
+card.Size = UDim2.new(0, 460, 0, 240)
+card.Position = UDim2.new(0.5, 0, 0.5, 0)
+card.AnchorPoint = Vector2.new(0.5, 0.5)
+card.BackgroundColor3 = COLORS.Card
+card.BackgroundTransparency = 0.25
+card.BorderSizePixel = 0
+card.ZIndex = 2
+card.Parent = mainFrame
+ 
+local cardCorner = Instance.new("UICorner")
+cardCorner.CornerRadius = UDim.new(0, 18)
+cardCorner.Parent = card
+ 
+local cardStroke = Instance.new("UIStroke")
+cardStroke.Thickness = 2
+cardStroke.Color = Color3.fromRGB(255, 0, 0)
+cardStroke.Transparency = 0.2
+cardStroke.Parent = card
+ 
+-- 标题
+local titleLabel = Instance.new("TextLabel")
+titleLabel.Size = UDim2.new(1, 0, 0, 70)
+titleLabel.Position = UDim2.new(0, 0, 0, 20)
+titleLabel.BackgroundTransparency = 1
+titleLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+titleLabel.TextStrokeTransparency = 0.4
+titleLabel.TextStrokeColor3 = Color3.fromRGB(255, 0, 0)
+titleLabel.TextSize = 40
+titleLabel.Font = Enum.Font.GothamBlack
+titleLabel.Text = "RAHMATHUB"
+titleLabel.ZIndex = 3
+titleLabel.Parent = card
+ 
+local subtitleLabel = Instance.new("TextLabel")
+subtitleLabel.Size = UDim2.new(1, 0, 0, 24)
+subtitleLabel.Position = UDim2.new(0, 0, 0, 88)
+subtitleLabel.BackgroundTransparency = 1
+subtitleLabel.TextColor3 = Color3.fromRGB(180, 180, 180)
+subtitleLabel.TextSize = 18
+subtitleLabel.Font = Enum.Font.Gotham
+subtitleLabel.Text = "by RAHMAT"
+subtitleLabel.ZIndex = 3
+subtitleLabel.Parent = card
+ 
+-- 状态文字
+local statusLabel = Instance.new("TextLabel")
+statusLabel.Size = UDim2.new(1, -40, 0, 44)
+statusLabel.Position = UDim2.new(0, 20, 0, 124)
+statusLabel.BackgroundTransparency = 1
+statusLabel.TextColor3 = COLORS.TextDefault
+statusLabel.TextSize = 20
+statusLabel.Font = Enum.Font.Gotham
+statusLabel.TextWrapped = true
+statusLabel.Text = "Проверка версии..."
+statusLabel.TextTransparency = 1
+statusLabel.ZIndex = 3
+statusLabel.Parent = card
+ 
+-- 进度条
+local barBack = Instance.new("Frame")
+barBack.Size = UDim2.new(1, -80, 0, 8)
+barBack.Position = UDim2.new(0, 40, 0, 186)
+barBack.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+barBack.BorderSizePixel = 0
+barBack.ZIndex = 3
+barBack.Parent = card
+ 
+local barBackCorner = Instance.new("UICorner")
+barBackCorner.CornerRadius = UDim.new(1, 0)
+barBackCorner.Parent = barBack
+ 
+local barFill = Instance.new("Frame")
+barFill.Size = UDim2.new(0, 0, 1, 0)
+barFill.BackgroundColor3 = Color3.fromRGB(255, 0, 0)
+barFill.BorderSizePixel = 0
+barFill.ZIndex = 3
+barFill.Parent = barBack
+ 
+local barFillCorner = Instance.new("UICorner")
+barFillCorner.CornerRadius = UDim.new(1, 0)
+barFillCorner.Parent = barFill
+ 
+local function setStatus(msg)
+	statusLabel.Text = msg
+end
+ 
+statusLabel.Text = "Проверка версии..."
+ 
+-- 彩虹流光：标题、描边、进度条一起循环变色
+local rainbowConnection = RunService.RenderStepped:Connect(function()
+	local hue = (tick() * 0.35) % 1
+	local color = Color3.fromHSV(hue, 1, 1)
+	titleLabel.TextColor3 = color
+	titleLabel.TextStrokeColor3 = color
+	cardStroke.Color = color
+	barFill.BackgroundColor3 = color
+end)
+ 
+-- 进度条循环动画（纯装饰，加载完成后随界面销毁）
+task.spawn(function()
+	while barFill.Parent do
+		local grow = TweenService:Create(barFill, TweenInfo.new(1.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Size = UDim2.new(1, 0, 1, 0) })
+		grow:Play()
+		grow.Completed:Wait()
+		local shrink = TweenService:Create(barFill, TweenInfo.new(0.4, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Size = UDim2.new(0, 0, 1, 0) })
+		shrink:Play()
+		shrink.Completed:Wait()
 	end
+end)
+ 
+TweenService:Create(mainFrame, TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { BackgroundTransparency = 0.15 }):Play()
+TweenService:Create(statusLabel, TweenInfo.new(0.2), { TextTransparency = 0 }):Play()
+ 
+local BASE_DIR = "RAHMATHUB"
+local LOCAL_SCRIPT = BASE_DIR .. "/rahmathub.lua"
+local LOCAL_VERSION = BASE_DIR .. "/version.txt"
+-- 如需指向你自己的仓库，改下面两行即可
+local VERSION_URL = "https://raw.githubusercontent.com/mopsibog/MOPSI-Hub/refs/heads/main/version.txt"
+local SCRIPT_URL = "https://raw.githubusercontent.com/mopsibog/MOPSI-Hub/refs/heads/main/mopsi.lua"
+ 
+local function trimVersion(raw)
+	if type(raw) ~= "string" then
+		return nil
+	end
+	local clean = raw:gsub("^\239\187\191", ""):gsub("%s+", "")
+	if clean == "" or #clean > 64 then
+		return nil
+	end
+	local lower = clean:lower()
+	if lower:sub(1, 1) == "<" or lower:find("^404:") then
+		return nil
+	end
+	if not clean:match("^[%w%.%-_]+$") then
+		return nil
+	end
+	return clean
 end
  
--- ============ AIM: ближайшая цель на экране ============
-local function getAimTarget()
-	local best, bestDist = nil, SETTINGS.AIM_FOV
-	local center = Camera.ViewportSize / 2
-	for _, p in ipairs(Players:GetPlayers()) do
-		if p ~= LocalPlayer then
-			local char, root = getCharacterParts(p)
-			if root then
-				local pos, onScreen = Camera:WorldToViewportPoint(root.Position)
-				if onScreen then
-					local d = (Vector2.new(pos.X, pos.Y) - center).Magnitude
-					if d < bestDist then
-						bestDist = d
-						best = p
-					end
+local function fetchUrl(url, cacheTag)
+	local sep = url:find("?", 1, true) and "&" or "?"
+	local fullUrl = url .. sep .. "t=" .. tostring(os.time()) .. (cacheTag and ("&v=" .. tostring(cacheTag)) or "")
+	local ok, body = pcall(function()
+		return game:HttpGet(fullUrl)
+	end)
+	if ok and type(body) == "string" and body ~= "" then
+		return body
+	end
+	local req = request or http_request or (syn and syn.request)
+	if req then
+		local rOk, res = pcall(req, { Url = fullUrl, Method = "GET" })
+		if rOk and type(res) == "table" and (res.StatusCode == nil or (res.StatusCode >= 200 and res.StatusCode < 300)) and type(res.Body) == "string" and res.Body ~= "" then
+			return res.Body
+		end
+	end
+	return nil
+end
+ 
+local function compileScript(code)
+	if type(code) ~= "string" or #code < 200 then
+		return nil, "Пустой или слишком короткий файл скрипта"
+	end
+	local low = code:sub(1, 64):lower()
+	if low:find("^%s*<") or low:find("^%s*404:") then
+		return nil, "Получена страница ошибки вместо скрипта"
+	end
+	return loadstring(code)
+end
+ 
+local hasFS = isfolder and makefolder and isfile and readfile and writefile
+ 
+local success, result = pcall(function()
+	setStatus("Проверка версии...")
+ 
+	local remoteRaw = fetchUrl(VERSION_URL)
+	local remoteVer = trimVersion(remoteRaw)
+ 
+	if hasFS then
+		if not isfolder(BASE_DIR) then
+			pcall(makefolder, BASE_DIR)
+		end
+ 
+		local hasLocalScript = isfile(LOCAL_SCRIPT)
+		local localVer = nil
+		if isfile(LOCAL_VERSION) then
+			local okVer, rawVer = pcall(readfile, LOCAL_VERSION)
+			if okVer then
+				localVer = trimVersion(rawVer)
+			end
+		end
+ 
+		if remoteVer and hasLocalScript and localVer == remoteVer then
+			local okRead, cachedCode = pcall(readfile, LOCAL_SCRIPT)
+			local cachedFn = okRead and compileScript(cachedCode) or nil
+			if cachedFn then
+				setStatus("Запуск (" .. remoteVer .. ")...")
+				return cachedFn()
+			end
+		end
+ 
+		if remoteVer then
+			if hasLocalScript then
+				if localVer and localVer ~= "" then
+					setStatus("Обновление (" .. localVer .. " -> " .. remoteVer .. ")...")
+				else
+					setStatus("Обновление (" .. remoteVer .. ")...")
+				end
+			else
+				setStatus("Скачивание (" .. remoteVer .. ")...")
+			end
+ 
+			local newCode = fetchUrl(SCRIPT_URL, remoteVer)
+			local compiledFn, compileErr = compileScript(newCode)
+			if compiledFn then
+				if hasLocalScript and delfile then
+					pcall(delfile, LOCAL_SCRIPT)
+				end
+				pcall(writefile, LOCAL_SCRIPT, newCode)
+				pcall(writefile, LOCAL_VERSION, remoteVer)
+				setStatus("Запуск...")
+				return compiledFn()
+			elseif hasLocalScript then
+				local okRead, cachedCode = pcall(readfile, LOCAL_SCRIPT)
+				local fallbackFn = okRead and compileScript(cachedCode) or nil
+				if fallbackFn then
+					setStatus("Ошибка обновления, запуск кэша...")
+					return fallbackFn()
+				end
+				error(compileErr or "Не удалось загрузить обновление")
+			else
+				error(compileErr or "Не удалось скачать скрипт")
+			end
+		else
+			if hasLocalScript then
+				local okRead, cachedCode = pcall(readfile, LOCAL_SCRIPT)
+				local cachedFn = okRead and compileScript(cachedCode) or nil
+				if cachedFn then
+					setStatus("Офлайн-запуск" .. (localVer and (" (" .. localVer .. ")") or "") .. "...")
+					return cachedFn()
 				end
 			end
-		end
-	end
-	return best
-end
  
--- Мягкий аим: камера плавно доводится на цель, пока зажата ПКМ
-local aiming = false
-UserInputService.InputBegan:Connect(function(input, gp)
-	if gp then return end
-	if input.UserInputType == Enum.UserInputType.MouseButton2 then
-		aiming = true
-	end
-end)
-UserInputService.InputEnded:Connect(function(input)
-	if input.UserInputType == Enum.UserInputType.MouseButton2 then
-		aiming = false
-	end
-end)
- 
-RunService.RenderStepped:Connect(function(dt)
-	if SETTINGS.AIM_ON_SHOOT and aimEnabled and aiming then
-		local target = getAimTarget()
-		if target then
-			local char, root, head = getCharacterParts(target)
-			if head then
-				local targetPos = head.Position
-				local camPos = Camera.CFrame.Position
-				local dir = (targetPos - camPos).Unit
-				local current = Camera.CFrame.LookVector
-				local smooth = CFrame.lookAt(camPos, camPos + current:Lerp(dir, math.clamp(dt * 12, 0, 1)))
-				Camera.CFrame = smooth
+			setStatus("Загрузка...")
+			local directCode = fetchUrl(SCRIPT_URL)
+			local directFn, directErr = compileScript(directCode)
+			if not directFn then
+				error(directErr or "Не удалось подключиться к GitHub")
 			end
+			pcall(writefile, LOCAL_SCRIPT, directCode)
+			return directFn()
 		end
+	else
+		setStatus("Загрузка" .. (remoteVer and (" (" .. remoteVer .. ")") or "") .. "...")
+		local content = fetchUrl(SCRIPT_URL, remoteVer)
+		local fn, compileErr = compileScript(content)
+		if not fn then
+			error(directErr or "Не удалось загрузить скрипт")
+		end
+		return fn()
 	end
 end)
  
--- ============ МЕНЮ ============
-local gui = script.Parent
-gui.ResetOnSpawn = false
- 
-local frame = Instance.new("Frame")
-frame.Name = "Menu"
-frame.Size = UDim2.fromOffset(280, 240)
-frame.Position = UDim2.new(0.5, -140, 0.5, -120)
-frame.BackgroundColor3 = Color3.fromRGB(25, 25, 35)
-frame.BackgroundTransparency = 0.05
-frame.Active = true
-frame.Draggable = true -- перетаскивание меню
-frame.Visible = menuVisible
-frame.Parent = gui
- 
-local corner = Instance.new("UICorner")
-corner.CornerRadius = UDim.new(0, 12)
-corner.Parent = frame
- 
-local stroke = Instance.new("UIStroke")
-stroke.Color = Color3.fromRGB(120, 120, 255)
-stroke.Thickness = 2
-stroke.Parent = frame
- 
-local title = Instance.new("TextLabel")
-title.Size = UDim2.new(1, -40, 0, 40)
-title.BackgroundTransparency = 1
-title.Text = "🔪 MM2 MENU"
-title.TextColor3 = Color3.fromRGB(255, 255, 255)
-title.Font = Enum.Font.GothamBold
-title.TextSize = 20
-title.Parent = frame
- 
-local closeBtn = Instance.new("TextButton")
-closeBtn.Size = UDim2.fromOffset(32, 32)
-closeBtn.Position = UDim2.new(1, -36, 0, 4)
-closeBtn.Text = "✕"
-closeBtn.TextColor3 = Color3.fromRGB(255, 80, 80)
-closeBtn.BackgroundTransparency = 1
-closeBtn.Font = Enum.Font.GothamBold
-closeBtn.TextSize = 18
-closeBtn.Parent = frame
- 
-local function makeToggle(text, yPos, startState, callback)
-	local btn = Instance.new("TextButton")
-	btn.Size = UDim2.new(1, -24, 0, 38)
-	btn.Position = UDim2.new(0, 12, 0, yPos)
-	btn.Text = text .. ": " .. (startState and "ON" or "OFF")
-	btn.TextColor3 = startState and Color3.fromRGB(80, 255, 120) or Color3.fromRGB(255, 90, 90)
-	btn.BackgroundColor3 = Color3.fromRGB(45, 45, 60)
-	btn.Font = Enum.Font.Gotham
-	btn.TextSize = 16
-	btn.Parent = frame
-	local c = Instance.new("UICorner")
-	c.CornerRadius = UDim.new(0, 8)
-	c.Parent = btn
-	local state = startState
-	btn.MouseButton1Click:Connect(function()
-		state = not state
-		btn.Text = text .. ": " .. (state and "ON" or "OFF")
-		btn.TextColor3 = state and Color3.fromRGB(80, 255, 120) or Color3.fromRGB(255, 90, 90)
-		callback(state)
-	end)
+if success then
+	setStatus("Загружено успешно!")
+else
+	setStatus("Ошибка загрузки скрипта!")
+	cardStroke.Color = Color3.fromRGB(255, 0, 0)
+	warn("RahmatHub Loader Ошибка: " .. tostring(result))
 end
  
-makeToggle("ESP", 52, espEnabled, function(state)
-	espEnabled = state
-	refreshAll()
+task.wait(success and 0.45 or 1.8)
+ 
+TweenService:Create(statusLabel, TweenInfo.new(0.25), { TextTransparency = 1 }):Play()
+local fadeOut = TweenService:Create(mainFrame, TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { BackgroundTransparency = 1 })
+fadeOut:Play()
+fadeOut.Completed:Connect(function()
+	rainbowConnection:Disconnect()
+	screenGui:Destroy()
 end)
- 
-makeToggle("Aim (зажми ПКМ)", 98, aimEnabled, function(state)
-	aimEnabled = state
-end)
- 
-local hint = Instance.new("TextLabel")
-hint.Size = UDim2.new(1, -24, 0, 60)
-hint.Position = UDim2.new(0, 12, 1, -70)
-hint.BackgroundTransparency = 1
-hint.Text = "Роли: атрибут Role у игрока\n(Murderer / Sheriff / Innocent)\nКлавиша M — показать/скрыть меню"
-hint.TextColor3 = Color3.fromRGB(160, 160, 180)
-hint.Font = Enum.Font.Gotham
-hint.TextSize = 13
-hint.TextWrapped = true
-hint.Parent = frame
- 
-closeBtn.MouseButton1Click:Connect(function()
-	frame.Visible = false
-end)
- 
-UserInputService.InputBegan:Connect(function(input, gp)
-	if gp then return end
-	if input.KeyCode == SETTINGS.TOGGLE_KEY then
-		frame.Visible = not frame.Visible
-	end
-end)
- 
--- ============ СОБЫТИЯ ИГРОКОВ ============
-Players.PlayerAdded:Connect(function(p)
-	p:GetAttributeChangedSignal("Role"):Connect(applyHighlight, p)
-	p.CharacterAdded:Connect(function()
-		task.wait(0.5)
-		applyHighlight(p)
-	end)
-end)
- 
-for _, p in ipairs(Players:GetPlayers()) do
-	p:GetAttributeChangedSignal("Role"):Connect(function()
-		applyHighlight(p)
-	end)
-	p.CharacterAdded:Connect(function()
-		task.wait(0.5)
-		applyHighlight(p)
-	end)
-end
- 
-refreshAll()
