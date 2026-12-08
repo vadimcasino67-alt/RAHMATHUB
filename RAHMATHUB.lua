@@ -37,7 +37,6 @@ local function createShape()
 	local shape = Instance.new("Frame")
 	local size = math.random(50, 150)
 	shape.Size = UDim2.new(0, size, 0, size)
- 
 	local side = math.random(1, 4)
 	if side == 1 then
 		shape.Position = UDim2.new(-0.2, 0, math.random(), 0)
@@ -48,37 +47,32 @@ local function createShape()
 	else
 		shape.Position = UDim2.new(math.random(), 0, 1.2, 0)
 	end
- 
 	shape.BackgroundColor3 = COLORS.Shape
 	shape.BackgroundTransparency = 0.9
 	shape.BorderSizePixel = 0
 	shape.Rotation = math.random(0, 360)
- 
 	local uiCorner = Instance.new("UICorner")
 	uiCorner.CornerRadius = UDim.new(0, math.random(5, 30))
 	uiCorner.Parent = shape
- 
 	shape.Parent = backgroundAnimFrame
- 
 	local randomTargetX = math.random(20, 80) / 100
 	local randomTargetY = math.random(20, 80) / 100
 	local tweenInfo = TweenInfo.new(math.random(10, 20), Enum.EasingStyle.Linear, Enum.EasingDirection.InOut, -1, true)
 	TweenService:Create(shape, tweenInfo, {
 		Position = UDim2.new(randomTargetX, 0, randomTargetY, 0),
 		Rotation = shape.Rotation + math.random(90, 360),
-		BackgroundTransparency = 0.85,
+		BackgroundTransparency = 0.8,
 	}):Play()
 end
  
-for _ = 1, 6 do
+for _ = 1, 5 do
 	createShape()
 end
  
--- 中央卡片
+-- 新界面：圆角卡片 + 字母 Р + 状态文字 + 进度条
 local card = Instance.new("Frame")
-card.Size = UDim2.new(0, 460, 0, 240)
-card.Position = UDim2.new(0.5, 0, 0.5, 0)
-card.AnchorPoint = Vector2.new(0.5, 0.5)
+card.Size = UDim2.new(0, 420, 0, 260)
+card.Position = UDim2.new(0.5, -210, 0.5, -130)
 card.BackgroundColor3 = COLORS.Card
 card.BackgroundTransparency = 0.25
 card.BorderSizePixel = 0
@@ -91,54 +85,46 @@ cardCorner.Parent = card
  
 local cardStroke = Instance.new("UIStroke")
 cardStroke.Thickness = 2
-cardStroke.Color = Color3.fromRGB(255, 0, 0)
 cardStroke.Transparency = 0.2
 cardStroke.Parent = card
  
--- 标题
-local titleLabel = Instance.new("TextLabel")
-titleLabel.Size = UDim2.new(1, 0, 0, 70)
-titleLabel.Position = UDim2.new(0, 0, 0, 20)
-titleLabel.BackgroundTransparency = 1
-titleLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
-titleLabel.TextStrokeTransparency = 0.4
-titleLabel.TextStrokeColor3 = Color3.fromRGB(255, 0, 0)
-titleLabel.TextSize = 40
-titleLabel.Font = Enum.Font.GothamBlack
-titleLabel.Text = "RAHMATHUB"
-titleLabel.ZIndex = 3
-titleLabel.Parent = card
+local letterR = Instance.new("TextLabel")
+letterR.Size = UDim2.new(0, 120, 0, 120)
+letterR.Position = UDim2.new(0.5, -60, 0, 15)
+letterR.BackgroundTransparency = 1
+letterR.Text = "Р"
+letterR.TextSize = 84
+letterR.Font = Enum.Font.SourceSansBold
+letterR.ZIndex = 3
+letterR.Parent = card
  
-local subtitleLabel = Instance.new("TextLabel")
-subtitleLabel.Size = UDim2.new(1, 0, 0, 24)
-subtitleLabel.Position = UDim2.new(0, 0, 0, 88)
-subtitleLabel.BackgroundTransparency = 1
-subtitleLabel.TextColor3 = Color3.fromRGB(180, 180, 180)
-subtitleLabel.TextSize = 18
-subtitleLabel.Font = Enum.Font.Gotham
-subtitleLabel.Text = "by RAHMAT"
-subtitleLabel.ZIndex = 3
-subtitleLabel.Parent = card
+local versionLabel = Instance.new("TextLabel")
+versionLabel.Size = UDim2.new(1, 0, 0, 24)
+versionLabel.Position = UDim2.new(0, 0, 0, 135)
+versionLabel.BackgroundTransparency = 1
+versionLabel.Text = "RAHMATHUB — v15 rahmat"
+versionLabel.TextColor3 = COLORS.TextDefault
+versionLabel.TextSize = 20
+versionLabel.Font = Enum.Font.SourceSansBold
+versionLabel.ZIndex = 3
+versionLabel.Parent = card
  
--- 状态文字
 local statusLabel = Instance.new("TextLabel")
-statusLabel.Size = UDim2.new(1, -40, 0, 44)
-statusLabel.Position = UDim2.new(0, 20, 0, 124)
+statusLabel.Size = UDim2.new(1, -40, 0, 24)
+statusLabel.Position = UDim2.new(0, 20, 0, 165)
 statusLabel.BackgroundTransparency = 1
-statusLabel.TextColor3 = COLORS.TextDefault
-statusLabel.TextSize = 20
-statusLabel.Font = Enum.Font.Gotham
-statusLabel.TextWrapped = true
 statusLabel.Text = "Проверка версии..."
+statusLabel.TextColor3 = COLORS.TextDefault
+statusLabel.TextSize = 18
+statusLabel.Font = Enum.Font.SourceSans
 statusLabel.TextTransparency = 1
 statusLabel.ZIndex = 3
 statusLabel.Parent = card
  
--- 进度条
 local barBack = Instance.new("Frame")
-barBack.Size = UDim2.new(1, -80, 0, 8)
-barBack.Position = UDim2.new(0, 40, 0, 186)
-barBack.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+barBack.Size = UDim2.new(1, -60, 0, 8)
+barBack.Position = UDim2.new(0, 30, 0, 210)
+barBack.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
 barBack.BorderSizePixel = 0
 barBack.ZIndex = 3
 barBack.Parent = card
@@ -149,7 +135,7 @@ barBackCorner.Parent = barBack
  
 local barFill = Instance.new("Frame")
 barFill.Size = UDim2.new(0, 0, 1, 0)
-barFill.BackgroundColor3 = Color3.fromRGB(255, 0, 0)
+barFill.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 barFill.BorderSizePixel = 0
 barFill.ZIndex = 3
 barFill.Parent = barBack
@@ -160,39 +146,29 @@ barFillCorner.Parent = barFill
  
 local function setStatus(msg)
 	statusLabel.Text = msg
+	local grow = TweenService:Create(barFill, TweenInfo.new(0.4, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Size = UDim2.new(math.min(1, barFill.Size.X.Scale + 0.15), 0, 1, 0) })
+	grow:Play()
 end
  
-statusLabel.Text = "Проверка версии..."
- 
--- 彩虹流光：标题、描边、进度条一起循环变色
+-- 彩虹流光：字母 Р、描边、进度条同步变色
 local rainbowConnection = RunService.RenderStepped:Connect(function()
-	local hue = (tick() * 0.35) % 1
+	local hue = (tick() * 0.25) % 1
 	local color = Color3.fromHSV(hue, 1, 1)
-	titleLabel.TextColor3 = color
-	titleLabel.TextStrokeColor3 = color
+	letterR.TextColor3 = color
+	letterR.TextStrokeColor3 = color
+	letterR.TextStrokeTransparency = 0.3
 	cardStroke.Color = color
 	barFill.BackgroundColor3 = color
 end)
  
--- 进度条循环动画（纯装饰，加载完成后随界面销毁）
-task.spawn(function()
-	while barFill.Parent do
-		local grow = TweenService:Create(barFill, TweenInfo.new(1.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Size = UDim2.new(1, 0, 1, 0) })
-		grow:Play()
-		grow.Completed:Wait()
-		local shrink = TweenService:Create(barFill, TweenInfo.new(0.4, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Size = UDim2.new(0, 0, 1, 0) })
-		shrink:Play()
-		shrink.Completed:Wait()
-	end
-end)
- 
+letterR.TextTransparency = 1
 TweenService:Create(mainFrame, TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { BackgroundTransparency = 0.15 }):Play()
-TweenService:Create(statusLabel, TweenInfo.new(0.2), { TextTransparency = 0 }):Play()
+TweenService:Create(letterR, TweenInfo.new(0.3), { TextTransparency = 0 }):Play()
+TweenService:Create(statusLabel, TweenInfo.new(0.3), { TextTransparency = 0 }):Play()
  
-local BASE_DIR = "RAHMATHUB"
-local LOCAL_SCRIPT = BASE_DIR .. "/rahmathub.lua"
+local BASE_DIR = "RahmatHub"
+local LOCAL_SCRIPT = BASE_DIR .. "/rahmat.lua"
 local LOCAL_VERSION = BASE_DIR .. "/version.txt"
--- 如需指向你自己的仓库，改下面两行即可
 local VERSION_URL = "https://raw.githubusercontent.com/mopsibog/MOPSI-Hub/refs/heads/main/version.txt"
 local SCRIPT_URL = "https://raw.githubusercontent.com/mopsibog/MOPSI-Hub/refs/heads/main/mopsi.lua"
  
@@ -242,115 +218,3 @@ local function compileScript(code)
 		return nil, "Получена страница ошибки вместо скрипта"
 	end
 	return loadstring(code)
-end
- 
-local hasFS = isfolder and makefolder and isfile and readfile and writefile
- 
-local success, result = pcall(function()
-	setStatus("Проверка версии...")
- 
-	local remoteRaw = fetchUrl(VERSION_URL)
-	local remoteVer = trimVersion(remoteRaw)
- 
-	if hasFS then
-		if not isfolder(BASE_DIR) then
-			pcall(makefolder, BASE_DIR)
-		end
- 
-		local hasLocalScript = isfile(LOCAL_SCRIPT)
-		local localVer = nil
-		if isfile(LOCAL_VERSION) then
-			local okVer, rawVer = pcall(readfile, LOCAL_VERSION)
-			if okVer then
-				localVer = trimVersion(rawVer)
-			end
-		end
- 
-		if remoteVer and hasLocalScript and localVer == remoteVer then
-			local okRead, cachedCode = pcall(readfile, LOCAL_SCRIPT)
-			local cachedFn = okRead and compileScript(cachedCode) or nil
-			if cachedFn then
-				setStatus("Запуск (" .. remoteVer .. ")...")
-				return cachedFn()
-			end
-		end
- 
-		if remoteVer then
-			if hasLocalScript then
-				if localVer and localVer ~= "" then
-					setStatus("Обновление (" .. localVer .. " -> " .. remoteVer .. ")...")
-				else
-					setStatus("Обновление (" .. remoteVer .. ")...")
-				end
-			else
-				setStatus("Скачивание (" .. remoteVer .. ")...")
-			end
- 
-			local newCode = fetchUrl(SCRIPT_URL, remoteVer)
-			local compiledFn, compileErr = compileScript(newCode)
-			if compiledFn then
-				if hasLocalScript and delfile then
-					pcall(delfile, LOCAL_SCRIPT)
-				end
-				pcall(writefile, LOCAL_SCRIPT, newCode)
-				pcall(writefile, LOCAL_VERSION, remoteVer)
-				setStatus("Запуск...")
-				return compiledFn()
-			elseif hasLocalScript then
-				local okRead, cachedCode = pcall(readfile, LOCAL_SCRIPT)
-				local fallbackFn = okRead and compileScript(cachedCode) or nil
-				if fallbackFn then
-					setStatus("Ошибка обновления, запуск кэша...")
-					return fallbackFn()
-				end
-				error(compileErr or "Не удалось загрузить обновление")
-			else
-				error(compileErr or "Не удалось скачать скрипт")
-			end
-		else
-			if hasLocalScript then
-				local okRead, cachedCode = pcall(readfile, LOCAL_SCRIPT)
-				local cachedFn = okRead and compileScript(cachedCode) or nil
-				if cachedFn then
-					setStatus("Офлайн-запуск" .. (localVer and (" (" .. localVer .. ")") or "") .. "...")
-					return cachedFn()
-				end
-			end
- 
-			setStatus("Загрузка...")
-			local directCode = fetchUrl(SCRIPT_URL)
-			local directFn, directErr = compileScript(directCode)
-			if not directFn then
-				error(directErr or "Не удалось подключиться к GitHub")
-			end
-			pcall(writefile, LOCAL_SCRIPT, directCode)
-			return directFn()
-		end
-	else
-		setStatus("Загрузка" .. (remoteVer and (" (" .. remoteVer .. ")") or "") .. "...")
-		local content = fetchUrl(SCRIPT_URL, remoteVer)
-		local fn, compileErr = compileScript(content)
-		if not fn then
-			error(directErr or "Не удалось загрузить скрипт")
-		end
-		return fn()
-	end
-end)
- 
-if success then
-	setStatus("Загружено успешно!")
-else
-	setStatus("Ошибка загрузки скрипта!")
-	cardStroke.Color = Color3.fromRGB(255, 0, 0)
-	warn("RahmatHub Loader Ошибка: " .. tostring(result))
-end
- 
-task.wait(success and 0.45 or 1.8)
- 
-TweenService:Create(statusLabel, TweenInfo.new(0.25), { TextTransparency = 1 }):Play()
-local fadeOut = TweenService:Create(mainFrame, TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { BackgroundTransparency = 1 })
-fadeOut:Play()
-fadeOut.Completed:Connect(function()
-	rainbowConnection:Disconnect()
-	screenGui:Destroy()
-end)
